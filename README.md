@@ -4,7 +4,7 @@
 
 **Public MCP endpoint:** `https://mcp-ndc.sunrisehikers.io/mcp/sse`
 
-NDC Clearance is a browser, validator and diff tool for IATA NDC (New Distribution Capability) XML schemas. It supports NDC releases from **21.3.5 through 26.3**, with worked XML examples, an interactive flow viewer and an MCP server for agent integration. The exact release/message lists are registered in `iata_ndc_messages.json`; runtime availability depends on the generated schema directories.
+NDC Clearance is a browser, validator and diff tool for IATA NDC (New Distribution Capability) XML schemas. It supports NDC releases from **21.3.5 through 26.4**, with worked XML examples, an interactive flow viewer and an MCP server for agent integration. The exact release/message lists are registered in `iata_ndc_messages.json`; runtime availability depends on the generated schema directories.
 
 - Browse and search schema elements, types and documentation.
 - Compare releases with static, precomputed diffs and CSV export.
