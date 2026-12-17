@@ -1,6 +1,6 @@
 plugins {
-    kotlin("jvm") version "2.4.21"
-    kotlin("plugin.serialization") version "2.4.21"
+    kotlin("jvm") version "2.5.0"
+    kotlin("plugin.serialization") version "2.5.0"
     application
 }
 
@@ -20,8 +20,8 @@ repositories {
 }
 
 dependencies {
-    implementation("org.jetbrains.kotlinx:kotlinx-serialization-json:1.11.0")
-    implementation("org.jsoup:jsoup:1.23.2")
+    implementation("org.jetbrains.kotlinx:kotlinx-serialization-json:1.13.0")
+    implementation("org.jsoup:jsoup:1.24.1")
 
     testImplementation("org.jetbrains.kotlin:kotlin-test-junit")
 }

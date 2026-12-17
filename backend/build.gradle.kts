@@ -1,7 +1,7 @@
 plugins {
-    kotlin("jvm") version "2.4.21"
-    kotlin("plugin.serialization") version "2.4.21"
-    id("io.ktor.plugin") version "3.6.0"
+    kotlin("jvm") version "2.5.0"
+    kotlin("plugin.serialization") version "2.5.0"
+    id("io.ktor.plugin") version "3.6.3"
 
 }
 
@@ -27,11 +27,11 @@ dependencies {
     implementation("io.ktor:ktor-serialization-kotlinx-json-jvm")
     implementation("io.ktor:ktor-server-cors-jvm")
     implementation("io.ktor:ktor-server-sse-jvm")
-    implementation("io.modelcontextprotocol:kotlin-sdk:0.15.0")
-    implementation("com.posthog:posthog-server:2.21.2")
+    implementation("io.modelcontextprotocol:kotlin-sdk:0.16.0")
+    implementation("com.posthog:posthog-server:2.30.1")
 
 
-    testImplementation("io.ktor:ktor-server-test-host:3.6.0")
+    testImplementation("io.ktor:ktor-server-test-host:3.6.3")
     testImplementation("org.jetbrains.kotlin:kotlin-test-junit")
 }
 
