@@ -1,5 +1,6 @@
 import { describe, it, expect, vi } from "vitest";
 import { render, screen } from "../test/render";
+import { fireEvent } from "@testing-library/svelte";
 import userEvent from "@testing-library/user-event";
 import ValidateModal from "./ValidateModal.svelte";
 
@@ -52,7 +53,7 @@ describe("ValidateModal", () => {
 
         // Type into textarea (inside closed dialog — use container query)
         const textarea = container.querySelector("textarea")!;
-        await user.type(textarea, "<root/>");
+        await fireEvent.input(textarea, { target: { value: "<root/>" } });
 
         // Click the inner "Validate" button (inside dialog)
         const validateBtn = container.querySelector(
@@ -88,7 +89,7 @@ describe("ValidateModal", () => {
 
         const { container } = renderModal();
         const textarea = container.querySelector("textarea")!;
-        await user.type(textarea, "x");
+        await fireEvent.input(textarea, { target: { value: "x" } });
 
         const validateBtn = container.querySelector(
             "button.btn-primary",
@@ -119,7 +120,7 @@ describe("ValidateModal", () => {
 
         const { container } = renderModal();
         const textarea = container.querySelector("textarea")!;
-        await user.type(textarea, "x");
+        await fireEvent.input(textarea, { target: { value: "x" } });
 
         const validateBtn = container.querySelector(
             "button.btn-primary",
@@ -146,7 +147,7 @@ describe("ValidateModal", () => {
 
         const { container } = renderModal();
         const textarea = container.querySelector("textarea")!;
-        await user.type(textarea, "x");
+        await fireEvent.input(textarea, { target: { value: "x" } });
 
         const validateBtn = container.querySelector(
             "button.btn-primary",
@@ -174,7 +175,7 @@ describe("ValidateModal", () => {
 
         const { container } = renderModal();
         const textarea = container.querySelector("textarea")!;
-        await user.type(textarea, "x");
+        await fireEvent.input(textarea, { target: { value: "x" } });
 
         const validateBtn = container.querySelector(
             "button.btn-primary",
