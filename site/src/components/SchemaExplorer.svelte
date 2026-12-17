@@ -6,14 +6,8 @@
     import TreeToolbar from "./TreeToolbar.svelte";
     import XmlSourceView from "./XmlSourceView.svelte";
     import { schemaStats } from "../utils/stores";
-    import {
-        getDocumentation,
-        resolveTypeName,
-        resolveChildren,
-        matchesSearch,
-        getIconType,
-        stripNamespacePrefix,
-    } from "../utils/schema-helpers";
+    import { getDocumentation, resolveTypeName } from "../utils/schema-helpers";
+    import { createSchemaSearch } from "../utils/schema-search";
     import { SEARCH, ZOOM } from "../utils/constants";
     import type {
         SearchResult,
@@ -267,109 +261,31 @@
     let isSearching = $state(false);
     let targetPath = $state("");
 
-    // Memoization for resolved elements (not reactive, used as a plain cache)
-    // eslint-disable-next-line svelte/prefer-svelte-reactivity
-    const elementCache = new Map<string, Element[]>();
+    const search = $derived(
+        rootElement && !loading
+            ? createSchemaSearch(rootElement, definitions)
+            : null,
+    );
 
-    async function performSearch() {
-        if (!query || query.length < 1) {
-            searchResults = [];
-            return;
-        }
-        isSearching = true;
-
-        const results: SearchResult[] = [];
-        const q = [
-            {
-                node: rootElement!,
-                path: `/${rootElement!.getAttribute("name")}`,
-            },
-        ];
-        let count = 0;
-        let processedInChunk = 0;
-        const CHUNK_SIZE = SEARCH.CHUNK_SIZE;
-
-        while (q.length > 0 && count < SEARCH.MAX_NODES) {
-            if (processedInChunk >= CHUNK_SIZE) {
-                await new Promise((resolve) => setTimeout(resolve, 0));
-                processedInChunk = 0;
-                if (!isSearching) return;
-            }
-
-            const { node: searchNode, path: searchPath } = q.shift()!;
-            count++;
-            processedInChunk++;
-
-            const nodeName =
-                searchNode.getAttribute("name") ||
-                stripNamespacePrefix(searchNode.getAttribute("ref")) ||
-                "";
-
-            const nodeDoc = getDocumentation(searchNode);
-            const nodeTypeName = resolveTypeName(searchNode, definitions);
-            const { nameMatch, docMatch } = matchesSearch(
-                nodeName,
-                nodeDoc,
-                query,
-            );
-            const iconType = getIconType(nodeName, nodeTypeName);
-
-            if (nameMatch || docMatch) {
-                results.push({
-                    name: nodeName,
-                    path: searchPath,
-                    type: "Element",
-                    doc:
-                        nodeDoc.substring(0, 100) +
-                        (nodeDoc.length > 100 ? "..." : ""),
-                    matchType: nameMatch ? "name" : "doc",
-                    iconType,
-                    typeName: nodeTypeName || undefined,
-                });
-            }
-
-            if (results.length > SEARCH.MAX_RESULTS) break;
-
-            const nodeChildren = resolveChildren(
-                searchNode,
-                definitions,
-                elementCache,
-            );
-            for (const child of nodeChildren) {
-                const childName =
-                    child.getAttribute("name") ||
-                    stripNamespacePrefix(child.getAttribute("ref"));
-                if (childName) {
-                    if (!searchPath.includes(`/${childName}/`)) {
-                        q.push({
-                            node: child,
-                            path: `${searchPath}/${childName}`,
-                        });
-                    }
-                }
-            }
-        }
-
-        results.sort((a, b) => {
-            if (a.matchType === "name" && b.matchType !== "name") return -1;
-            if (a.matchType !== "name" && b.matchType === "name") return 1;
-            return 0;
-        });
-
-        searchResults = results;
-        isSearching = false;
-    }
-
-    // Search debounce effect
     $effect(() => {
-        if (query) {
+        const term = query;
+        const find = search;
+        searchResults = [];
+        isSearching = false;
+        if (!term || !find) return;
+
+        const controller = new AbortController();
+        const timer = setTimeout(async () => {
+            isSearching = true;
+            const results = await find(term, controller.signal);
+            if (controller.signal.aborted) return;
+            searchResults = results;
             isSearching = false;
-            const timer = setTimeout(performSearch, SEARCH.DEBOUNCE_MS);
-            return () => clearTimeout(timer);
-        } else {
-            searchResults = [];
-            isSearching = false;
-        }
+        }, SEARCH.DEBOUNCE_MS);
+        return () => {
+            clearTimeout(timer);
+            controller.abort();
+        };
     });
 
     function selectResult(result: { path: string; node?: Element }) {
@@ -383,7 +299,6 @@
     $effect(() => {
         if (schemaUrl) {
             loadSchema();
-            elementCache.clear();
             rawXml = "";
             highlightedXml = "";
         }

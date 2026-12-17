@@ -4,9 +4,7 @@ export const IATA_PREFIX = "IATA_";
 /** Schema search configuration */
 export const SEARCH = {
     /** Number of nodes processed per async chunk before yielding */
-    CHUNK_SIZE: 50,
-    /** Maximum number of nodes to visit during search */
-    MAX_NODES: 2000,
+    CHUNK_SIZE: 250,
     /** Maximum number of visible search results */
     MAX_RESULTS: 50,
     /** Debounce delay for search input (ms) */

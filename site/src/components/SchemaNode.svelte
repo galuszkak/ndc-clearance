@@ -8,7 +8,7 @@
         matchesSearch,
         stripNamespacePrefix,
     } from "../utils/schema-helpers";
-    import { DEFAULT_EXPAND_DEPTH, SEARCH } from "../utils/constants";
+    import { DEFAULT_EXPAND_DEPTH } from "../utils/constants";
     import type { NodeSelectDetail } from "../utils/types";
 
     let {
@@ -21,7 +21,6 @@
         targetPath = "",
         treeAction = "",
         treeActionVersion = 0,
-        onmatch,
         onselect,
     }: {
         node: Element;
@@ -33,7 +32,6 @@
         targetPath?: string;
         treeAction?: "expand" | "collapse" | "";
         treeActionVersion?: number;
-        onmatch?: () => void;
         onselect?: (detail: NodeSelectDetail) => void;
     } = $props();
 
@@ -68,7 +66,6 @@
     let searchMatch = $derived(matchesSearch(name, documentation, searchQuery));
     let nameMatch = $derived(searchMatch.nameMatch);
     let docMatch = $derived(searchMatch.docMatch);
-    let isMatch = $derived(nameMatch || docMatch);
 
     // Expandability (derived, not effect — avoids write-loop)
     let isExpandable = $derived.by(() => {
@@ -138,20 +135,10 @@
         hasResolved = true;
     }
 
-    // Auto-resolve on search (untrack resolve to avoid circular deps)
-    $effect(() => {
-        if (searchQuery) untrack(() => resolve());
-    });
-
-    // Notify parent on match
-    $effect(() => {
-        if (isMatch) onmatch?.();
-    });
-
     // Target Path Logic (Auto Expand & Scroll)
     $effect(() => {
         if (targetPath) {
-            if (targetPath.startsWith(path) && targetPath !== path) {
+            if (targetPath.startsWith(`${path}/`)) {
                 if (!untrack(() => expanded)) {
                     untrack(() => resolve());
                     expanded = true;
@@ -209,13 +196,6 @@
         if (node.localName === "choice") untrack(() => resolve());
     });
 
-    function handleChildMatch() {
-        if (searchQuery.length >= SEARCH.MIN_QUERY_LENGTH) {
-            expanded = true;
-        }
-        onmatch?.();
-    }
-
     function handleClick(e: MouseEvent) {
         e.stopPropagation();
         onselect?.({ node, path, element: elementRef });
@@ -263,7 +243,6 @@
                             {targetPath}
                             {treeAction}
                             {treeActionVersion}
-                            onmatch={handleChildMatch}
                             onselect={handleChildSelect}
                         />
                     {/each}
@@ -435,12 +414,9 @@
                 </div>
             </div>
         </div>
-        {#if expanded || searchQuery}
-            <div
-                class={!expanded && searchQuery
-                    ? "hidden"
-                    : "border-l border-base-200 ml-[0.35rem]"}
-            >
+        <!-- Search runs in SchemaExplorer. Mount descendants only when opened. -->
+        {#if expanded}
+            <div class="border-l border-base-200 ml-[0.35rem]">
                 {#each children as child, i (`${child.getAttribute("name") || child.getAttribute("ref") || "anon"}-${i}`)}
                     <SchemaNode
                         node={child}
@@ -454,7 +430,6 @@
                         {targetPath}
                         {treeAction}
                         {treeActionVersion}
-                        onmatch={handleChildMatch}
                         onselect={handleChildSelect}
                     />
                 {/each}
